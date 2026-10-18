@@ -1,8 +1,16 @@
 # Production multi-clinic rollout runbook
 
-Status: prepared from read-only AWS inspection on 2026-09-27. Not executed.
+Status: prepared on 2026-09-27 and executed on 2026-10-11. This file retains the
+original procedure; see `MULTICLINIC_DEPLOYMENT_2026-10-11.md` for actual results.
 This is a planned-downtime migration. Do not onboard another clinic until all
 verification passes.
+
+For a deployment containing valuable data, first complete and record the snapshot
+recovery exercise in `RDS_RESTORE_DRILL.md`. On 2026-10-11 the owner confirmed
+that all existing records are disposable experimental data and elected to skip
+that drill. The cutover still took a manual snapshot and ran ownership audits.
+A stored snapshot alone does not prove recovery. See `MULTICLINIC_DEPLOYMENT_2026-10-11.md`
+for the executed release and the completed manual checks.
 
 ## Verified live baseline
 

@@ -15,7 +15,7 @@
   "containerDefinitions": [
     {
       "name": "web",
-      "image": "449952322520.dkr.ecr.us-east-1.amazonaws.com/dental-clinic-web:d0009a0d83f8",
+      "image": "449952322520.dkr.ecr.us-east-1.amazonaws.com/dental-clinic-web@sha256:ecec7b0a777a23e91d39b4130ff47e170214236e89ae17cfd9156af212d38fad",
       "essential": true,
       "readonlyRootFilesystem": false,
       "linuxParameters": {
