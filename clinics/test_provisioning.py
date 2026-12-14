@@ -13,6 +13,7 @@ from clinics.models import Clinic, ClinicMembership
 pytestmark = pytest.mark.django_db
 PASSWORD = 'Synthetic-only-frost!9247-lantern'
 MODULE = 'clinics.management.commands.provision_clinic'
+SERVICE = 'clinics.provisioning'
 
 
 def invoke(**overrides):
@@ -121,14 +122,14 @@ def test_interrupted_or_insecure_prompt_makes_no_writes(prompts, error):
 
 def test_membership_failure_rolls_back_user_and_clinic(prompts):
     before = counts()
-    with patch(MODULE + '.ClinicMembership.objects.create', side_effect=IntegrityError('test')):
+    with patch(SERVICE + '.ClinicMembership.objects.create', side_effect=IntegrityError('test')):
         with pytest.raises(CommandError, match='rolled back'):
             invoke()
     assert counts() == before
 
 
 def test_missing_phase4_migration_refuses_provisioning(prompts):
-    with patch(MODULE + '.MigrationRecorder.applied_migrations', return_value=set()):
+    with patch(SERVICE + '.MigrationRecorder.applied_migrations', return_value=set()):
         with pytest.raises(CommandError, match='Phase 4'):
             invoke()
     prompts[0].assert_not_called()
@@ -138,7 +139,7 @@ def test_missing_phase4_migration_refuses_provisioning(prompts):
 def test_audit_failure_prevents_provisioning(prompts, when):
     before = counts()
     results = [[{'code': 'test'}]] if when == 'before' else [[], [{'code': 'test'}]]
-    with patch(MODULE + '.audit_ownership', side_effect=results):
+    with patch(SERVICE + '.audit_ownership', side_effect=results):
         with pytest.raises(CommandError, match='[Oo]wnership'):
             invoke()
     assert counts() == before

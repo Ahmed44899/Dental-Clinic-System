@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Home</a> &rsaquo; Create clinic</div>
+{% endblock %}
+
+{% block content %}
+<p>Create an empty clinic and a new account that manages only that clinic. Existing accounts are not reused.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <fieldset class="module aligned">
+    <h2>Clinic details</h2>
+    <div class="form-row">{{ form.name.as_field_group }}</div>
+    <div class="form-row">{{ form.slug.as_field_group }}</div>
+  </fieldset>
+  <fieldset class="module aligned">
+    <h2>First clinic administrator</h2>
+    <div class="form-row">{{ form.username.as_field_group }}</div>
+    <div class="form-row">{{ form.email.as_field_group }}</div>
+    <div class="form-row">{{ form.password.as_field_group }}</div>
+    <div class="form-row">{{ form.password_confirmation.as_field_group }}</div>
+  </fieldset>
+  <div class="submit-row">
+    <input type="submit" class="default" value="Create clinic">
+    <a href="{% url 'admin:index' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

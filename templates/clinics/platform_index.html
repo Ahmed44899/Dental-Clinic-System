@@ -1,0 +1,9 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="module" aria-label="Clinic setup">
+  <h2>Clinic setup</h2>
+  <p><a href="{% url 'admin:create_clinic' %}">Create clinic</a> and set up its first administrator.</p>
+</div>
+{{ block.super }}
+{% endblock %}
