@@ -1,0 +1,22 @@
+{% extends 'oauth2_provider/base.html' %}
+{% block title %}Approve clinic account access{% endblock %}
+{% block content %}
+{% if error %}
+<h1>Unable to connect</h1><p>{{ error.description }}</p>
+{% else %}
+<h1>Allow {{ application.name }} to connect?</h1>
+<p>Signed in as {{ request.user.username }}.</p>
+<ul>{% for scope in scopes_descriptions %}<li>{{ scope }}</li>{% endfor %}</ul>
+<p>Only the listed permissions are granted. Write permissions let the connected
+agent save patient contacts and appointment changes directly. If details are
+unclear or a safety warning appears, the agent must ask you in the conversation.
+This never grants access to other clinics.</p>
+<form method="post">
+  {% csrf_token %}
+  {% for field in form %}{% if field.is_hidden %}{{ field }}{% endif %}{% endfor %}
+  {{ form.errors }}{{ form.non_field_errors }}
+  <button type="submit">Cancel</button>
+  <button type="submit" name="allow" value="Authorize">Allow listed access</button>
+</form>
+{% endif %}
+{% endblock %}

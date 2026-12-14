@@ -1,6 +1,7 @@
 import pytest
 from rest_framework.test import APIClient
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 from datetime import timedelta
@@ -10,6 +11,7 @@ from accounts.factories import CustomUserFactory, DentistFactory
 from patients.factories import PatientProfileFactory
 from .factories import AppointmentFactory
 from .models import Appointment, Invoice, InvoiceLineItem, PaymentTransaction
+from .services import validate_ledger_entry
 
 
 @pytest.mark.django_db
@@ -374,6 +376,19 @@ class TestInvoicePayment:
 
         assert payment.status_code == status.HTTP_400_BAD_REQUEST
         assert refund.status_code == status.HTTP_201_CREATED
+
+    def test_payment_validation_reads_current_appointment_status(self):
+        self.add_item()
+        with transaction.atomic():
+            invoice = Invoice.objects.select_related('appointment').select_for_update(of=('self',)).get(
+                appointment=self.appointment)
+            assert invoice.appointment.status == 'scheduled'
+            Appointment.objects.filter(pk=self.appointment.pk).update(status='cancelled')
+            with pytest.raises(ValidationError, match='cancelled appointment'):
+                validate_ledger_entry(invoice, {
+                    'transaction_type': PaymentTransaction.TYPE_PAYMENT,
+                    'amount': Decimal('50.00'),
+                })
 
     def test_invoice_line_total_is_calculated_server_side(self):
         response = self.client.post(self.item_url, {

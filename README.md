@@ -1,13 +1,24 @@
-[API_DOCUMENTATION (1).md](https://github.com/user-attachments/files/29423769/API_DOCUMENTATION.1.md)
-# 🦷 Dental Clinic Management System
+# DentoManager
 
-A Django REST Framework API for managing a dental clinic: staff accounts, patient records, appointments, invoicing, and X-ray imaging — including an automated X-ray import pipeline.
+A multi-clinic dental practice management system built with Django and Django REST Framework. It covers patient records, staff access, appointment scheduling, invoicing, and X-ray management.
 
-Built by a dentist transitioning into backend development, combining real clinical domain knowledge with DRF best practices: JWT authentication, role-based permissions, signal-driven business logic, custom management commands, and Docker deployment.
+Built as a backend engineering portfolio project by a dentist transitioning into software development.
+
+[Portfolio demo on alwaysdata](https://dentomanager.alwaysdata.net/) · [API documentation](API_DOCUMENTATION.md)
+
+The public demo is for evaluation with synthetic data only. It may lag this branch; privileged workflows can be run locally.
+
+## What to try locally
+
+1. Sign in as a platform superuser at `/admin/` and select **Create clinic**. The form provisions an empty clinic and its first clinic administrator in one database transaction.
+2. Create two demo clinics and sign in to the dashboard as each clinic's administrator. Add a synthetic patient to one clinic and verify the other clinic cannot see the record.
+3. Book an appointment, add an invoice charge, and record a test payment. Try an overlapping appointment for the same dentist; a different dentist can still take that time slot.
+
+The repository also includes an opt-in OAuth-protected MCP server for selected clinic workflows. MCP and its write tools are disabled by default. Use synthetic data when trying the integration.
 
 ## Features
 
-- 🔐 **JWT authentication** with role-based access (dentist / receptionist / admin)
+- 🔐 **Clinic-scoped access** with JWT authentication and membership roles (dentist / receptionist / admin)
 - 🧑‍⚕️ **Patient management** with search and computed fields (e.g. auto-calculated age)
 - 📅 **Appointment scheduling** with auto-generated invoices via Django signals
 - 💳 **Financial ledger** with USD/EGP invoices, treatment lines, immutable payments/refunds, receivables, and date/month/dentist reporting
@@ -18,7 +29,7 @@ Built by a dentist transitioning into backend development, combining real clinic
 
 ## Tech Stack
 
-- **Django 4.2** + **Django REST Framework**
+- **Django 5.2** + **Django REST Framework**
 - **PostgreSQL** (Docker), SQLite (local fallback)
 - **JWT auth** via `djangorestframework-simplejwt`
 - **django-filter**, **Cloudinary**, **Pillow**
@@ -41,8 +52,8 @@ dental_clinic/
 ### Run with Docker (recommended)
 
 ```bash
-git clone <your-repo-url>
-cd dental-clinic-system
+git clone https://github.com/Ahmed44899/Dental-Clinic-System.git
+cd Dental-Clinic-System
 
 # Create a private local configuration from the safe template
 cp .env.example .env

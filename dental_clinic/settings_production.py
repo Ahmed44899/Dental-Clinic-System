@@ -9,6 +9,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .settings import *  # noqa: F403
 from .settings import DATABASES, cloudinary_is_configured
+from .settings import CHATGPT_MCP_ENABLED, OAUTH2_PROVIDER
 
 
 def csv_setting(name):
@@ -23,6 +24,19 @@ def csv_setting(name):
 # Production must never expose Django debug information.
 DEBUG = False
 ENABLE_SILK = False
+
+# Base settings can be imported with development defaults. Do not inherit the
+# loopback issuer, or the provider metadata derived from it, in production.
+CHATGPT_MCP_ISSUER = config("CHATGPT_MCP_ISSUER", default="").strip().rstrip("/")
+if CHATGPT_MCP_ENABLED and not CHATGPT_MCP_ISSUER:
+    raise ImproperlyConfigured("Production MCP requires an explicit HTTPS CHATGPT_MCP_ISSUER.")
+CHATGPT_MCP_RESOURCE = CHATGPT_MCP_ISSUER + "/mcp"
+OAUTH2_PROVIDER = {
+    **OAUTH2_PROVIDER,
+    "OIDC_ISS_ENDPOINT": CHATGPT_MCP_ISSUER,
+    "OAUTH2_PROTECTED_RESOURCE_IDENTIFIER": CHATGPT_MCP_RESOURCE,
+    "OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS": [CHATGPT_MCP_ISSUER],
+}
 
 
 # Refuse to start with a missing, short, or development secret.

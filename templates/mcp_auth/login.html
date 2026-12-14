@@ -1,0 +1,13 @@
+{% extends 'oauth2_provider/base.html' %}
+{% block title %}Connect your clinic account{% endblock %}
+{% block content %}
+<h1>Connect your clinic account</h1>
+<p>Sign in with your clinic username. The next screen asks for your permission.
+Your password stays on this clinic website.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit">Sign in</button>
+</form>
+{% endblock %}

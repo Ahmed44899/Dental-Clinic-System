@@ -4,6 +4,8 @@ certifi==2026.5.20
 charset-normalizer==3.4.7
 cloudinary==1.44.2
 Django==5.2.15
+django-oauth-toolkit==3.4.1
+mcp==1.30.0
 django-cloudinary-storage==0.3.0
 django-filter==24.3
 djangorestframework==3.16.1
@@ -16,7 +18,7 @@ iniconfig==2.1.0
 packaging==26.2
 pillow==10.4.0
 pluggy==1.5.0
-PyJWT==2.9.0
+PyJWT==2.10.1
 pytest==8.3.5
 pytest-django==4.11.1
 python-dateutil==2.9.0.post0
@@ -25,7 +27,7 @@ requests==2.32.4
 six==1.17.0
 sqlparse==0.5.5
 tomli==2.4.1
-typing-extensions==4.13.2
+typing-extensions==4.15.0
 tzdata==2026.2
 urllib3==2.2.3
 gunicorn==21.2.0

@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
     'django_filters',
+    'oauth2_provider',
+    'mcp_auth.apps.MCPAuthConfig',
     # Your apps — ORDER MATTERS: accounts first
     'accounts',
     'clinics.apps.ClinicsConfig',
@@ -119,6 +121,61 @@ STORAGES = {
 
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
+
+# Both switches default off. Enabled writes execute through the agent; risk
+# challenges require an in-conversation confirmation, not a clinic webpage.
+CHATGPT_MCP_ENABLED = config('CHATGPT_MCP_ENABLED', default=False, cast=bool)
+CHATGPT_MCP_WRITES_ENABLED = config('CHATGPT_MCP_WRITES_ENABLED', default=False, cast=bool)
+CHATGPT_MCP_ISSUER = config(
+    'CHATGPT_MCP_ISSUER',
+    default='http://127.0.0.1:8000' if DEBUG else 'https://app.dentomanager.com',
+).strip().rstrip('/')
+CHATGPT_MCP_RESOURCE = CHATGPT_MCP_ISSUER + '/mcp'
+OAUTH2_PROVIDER = {
+    'OAUTH2_VALIDATOR_CLASS': 'mcp_auth.validators.ClinicOAuthValidator',
+    'SCOPES': {
+        'clinic:read': 'Read your account and active clinic memberships only',
+        'appointments:read': 'Read limited appointment schedules allowed by your clinic role',
+        'patients:read': 'Search patient names and read patient contact details in your clinics',
+        'staff:read': 'Read active clinic staff and dentist names and specializations',
+        'xrays:read': 'Read permitted X-ray metadata only, not images or clinical descriptions',
+        'billing:read': 'Read permitted invoice charges and payment or refund ledger entries',
+        'reports:read': 'Read financial summaries allowed by your clinic role',
+        'patients:write': 'Create patients and update contact details through the connected agent',
+        'appointments:write': 'Book, reschedule or cancel visits through the connected agent',
+        'billing:write': 'Manage invoice charges and record payments or refunds already made; does not move money',
+    },
+    'DEFAULT_SCOPES': ['clinic:read'],
+    'ACCESS_TOKEN_EXPIRE_SECONDS': 300,
+    'AUTHORIZATION_CODE_EXPIRE_SECONDS': 60,
+    'REFRESH_TOKEN_EXPIRE_SECONDS': 28800,
+    'ROTATE_REFRESH_TOKEN': True,
+    'REFRESH_TOKEN_REUSE_PROTECTION': True,
+    'REFRESH_TOKEN_GRACE_PERIOD_SECONDS': 0,
+    'PKCE_REQUIRED': True,
+    'REQUEST_APPROVAL_PROMPT': 'force',
+    'ALLOWED_REDIRECT_URI_SCHEMES': ['https'],
+    'ALLOW_URI_WILDCARDS': False,
+    'CIMD_ENABLED': False,
+    'DCR_ENABLED': False,
+    'OIDC_ISS_ENDPOINT': CHATGPT_MCP_ISSUER,
+    'OAUTH2_RESPONSE_TYPES_SUPPORTED': ['code'],
+    'OAUTH2_GRANT_TYPES_SUPPORTED': ['authorization_code', 'refresh_token'],
+    'OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED': ['client_secret_post', 'client_secret_basic'],
+    'OAUTH2_PROTECTED_RESOURCE_IDENTIFIER': CHATGPT_MCP_RESOURCE,
+    'OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS': [CHATGPT_MCP_ISSUER],
+    'OAUTH2_PROTECTED_RESOURCE_NAME': 'Dental Clinic MCP',
+    'COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT': True,
+    'COMPLIANT_BCP_RFC9700_PASSWORD_GRANT': True,
+    'COMPLIANT_BCP_RFC9700_PKCE_METHOD': True,
+    'COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT': True,
+    'COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS': True,
+    'COMPLIANT_BCP_RFC9700_TOKEN_STORAGE': True,
+    'COMPLIANT_BCP_RFC9700_REFRESH_TOKEN': True,
+    'COMPLIANT_BCP_RFC9700_REDIRECT_URI_SCHEME': True,
+    'COMPLIANT_BCP_RFC9700_REDIRECT_URI_MATCHING': True,
+    'COMPLIANT_BCP_RFC9700_PKCE_REQUIRED': True,
+}
 
 
 REST_FRAMEWORK = {

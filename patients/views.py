@@ -1,4 +1,5 @@
 from clinics.api import clinic_for
+from django.db import transaction
 
 # patients/views.py
 
@@ -6,6 +7,7 @@ from rest_framework import generics, permissions, filters
 from accounts.permissions import PatientAccessPermission
 from .models import PatientProfile
 from .serializers import PatientSerializer
+from .services import lock_patient_creation
 
 
 class PatientClinicMixin:
@@ -13,7 +15,10 @@ class PatientClinicMixin:
         return PatientProfile.objects.filter(clinic=clinic_for(self.request))
 
     def perform_create(self, serializer):
-        serializer.save(clinic=clinic_for(self.request))
+        clinic = clinic_for(self.request)
+        with transaction.atomic():
+            lock_patient_creation(clinic.pk)
+            serializer.save(clinic=clinic)
 
 
 class PatientListCreateView(PatientClinicMixin, generics.ListCreateAPIView):

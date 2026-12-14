@@ -24,6 +24,7 @@ from .views import health_check
 frontend_view = TemplateView.as_view(template_name='index.html')
 
 urlpatterns = [
+    path('', include('mcp_auth.urls')),
     path("health/", health_check, name="health-check"),
     path('', frontend_view, name='frontend'),
     path('patients/', frontend_view, name='frontend-patients'),
